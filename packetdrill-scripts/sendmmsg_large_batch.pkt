@@ -1,0 +1,51 @@
+--tolerance_usecs=100000
+
+0.0 socket(..., SOCK_STREAM, IPPROTO_SCTP) = 3
++0.0 fcntl(3, F_GETFL) = 0x2 (flags O_RDWR)
++0.0 fcntl(3, F_SETFL, O_RDWR|O_NONBLOCK) = 0
++0.0 bind(3, ..., ...) = 0
+
+// Establish SCTP association.
++0.1 connect(3, ..., ...) = -1 EINPROGRESS (Operation now in progress)
++0.0 > sctp: INIT[flgs=0, tag=1, a_rwnd=..., os=..., is=..., tsn=1, ...]
++0.1 < sctp: INIT_ACK[flgs=0, tag=2, a_rwnd=10000, os=16, is=16, tsn=1, STATE_COOKIE[len=4, val=...]]
++0.0 > sctp: COOKIE_ECHO[flgs=0, len=4, val=...]
++0.1 < sctp: COOKIE_ACK[flgs=0]
++0.0 getsockopt(3, SOL_SOCKET, SO_ERROR, [0], [4]) = 0
+
+// Large batch: ten messages in one call.
++0.1 sendmmsg(3, [
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=50}], msg_control(32)=[{cmsg_len=32, cmsg_level=IPPROTO_SCTP, cmsg_type=SCTP_SNDINFO, cmsg_data={snd_sid=1, snd_flags=0, snd_ppid=htonl(1), snd_context=0, snd_assoc_id=0}}], msg_flags=0, msg_len=50 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=50}], msg_control(32)=[{cmsg_len=32, cmsg_level=IPPROTO_SCTP, cmsg_type=SCTP_SNDINFO, cmsg_data={snd_sid=1, snd_flags=0, snd_ppid=htonl(2), snd_context=0, snd_assoc_id=0}}], msg_flags=0, msg_len=50 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=50}], msg_control(32)=[{cmsg_len=32, cmsg_level=IPPROTO_SCTP, cmsg_type=SCTP_SNDINFO, cmsg_data={snd_sid=1, snd_flags=0, snd_ppid=htonl(3), snd_context=0, snd_assoc_id=0}}], msg_flags=0, msg_len=50 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=50}], msg_control(32)=[{cmsg_len=32, cmsg_level=IPPROTO_SCTP, cmsg_type=SCTP_SNDINFO, cmsg_data={snd_sid=1, snd_flags=0, snd_ppid=htonl(4), snd_context=0, snd_assoc_id=0}}], msg_flags=0, msg_len=50 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=50}], msg_control(32)=[{cmsg_len=32, cmsg_level=IPPROTO_SCTP, cmsg_type=SCTP_SNDINFO, cmsg_data={snd_sid=1, snd_flags=0, snd_ppid=htonl(5), snd_context=0, snd_assoc_id=0}}], msg_flags=0, msg_len=50 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=50}], msg_control(32)=[{cmsg_len=32, cmsg_level=IPPROTO_SCTP, cmsg_type=SCTP_SNDINFO, cmsg_data={snd_sid=1, snd_flags=0, snd_ppid=htonl(6), snd_context=0, snd_assoc_id=0}}], msg_flags=0, msg_len=50 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=50}], msg_control(32)=[{cmsg_len=32, cmsg_level=IPPROTO_SCTP, cmsg_type=SCTP_SNDINFO, cmsg_data={snd_sid=1, snd_flags=0, snd_ppid=htonl(7), snd_context=0, snd_assoc_id=0}}], msg_flags=0, msg_len=50 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=50}], msg_control(32)=[{cmsg_len=32, cmsg_level=IPPROTO_SCTP, cmsg_type=SCTP_SNDINFO, cmsg_data={snd_sid=1, snd_flags=0, snd_ppid=htonl(8), snd_context=0, snd_assoc_id=0}}], msg_flags=0, msg_len=50 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=50}], msg_control(32)=[{cmsg_len=32, cmsg_level=IPPROTO_SCTP, cmsg_type=SCTP_SNDINFO, cmsg_data={snd_sid=1, snd_flags=0, snd_ppid=htonl(9), snd_context=0, snd_assoc_id=0}}], msg_flags=0, msg_len=50 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=50}], msg_control(32)=[{cmsg_len=32, cmsg_level=IPPROTO_SCTP, cmsg_type=SCTP_SNDINFO, cmsg_data={snd_sid=1, snd_flags=0, snd_ppid=htonl(10), snd_context=0, snd_assoc_id=0}}], msg_flags=0, msg_len=50 }
+], 10, 0) = 10
+
+// First message is sent and acknowledged.
++0.0 > sctp: DATA[flgs=BE, len=66, tsn=1, sid=1, ssn=0, ppid=1]
++0.01 < sctp: SACK[flgs=0, cum_tsn=1, a_rwnd=10000, gaps=[], dups=[]]
+
+// The remaining messages are bundled in one packet (joined with semicolon).
+* > sctp: DATA[flgs=BE, len=66, tsn=2, sid=1, ssn=1, ppid=2];
+          DATA[flgs=BE, len=66, tsn=3, sid=1, ssn=2, ppid=3];
+          DATA[flgs=BE, len=66, tsn=4, sid=1, ssn=3, ppid=4];
+          DATA[flgs=BE, len=66, tsn=5, sid=1, ssn=4, ppid=5];
+          DATA[flgs=BE, len=66, tsn=6, sid=1, ssn=5, ppid=6];
+          DATA[flgs=BE, len=66, tsn=7, sid=1, ssn=6, ppid=7];
+          DATA[flgs=BE, len=66, tsn=8, sid=1, ssn=7, ppid=8];
+          DATA[flgs=BE, len=66, tsn=9, sid=1, ssn=8, ppid=9];
+          DATA[flgs=BE, len=66, tsn=10, sid=1, ssn=9, ppid=10]
+
++0.01 < sctp: SACK[flgs=0, cum_tsn=10, a_rwnd=10000, gaps=[], dups=[]]
+
++0.0 close(3) = 0
+
++0.0 > sctp: SHUTDOWN[flgs=0, cum_tsn=0]
++0.1 < sctp: SHUTDOWN_ACK[flgs=0]
++0.0 > sctp: SHUTDOWN_COMPLETE[flgs=0]

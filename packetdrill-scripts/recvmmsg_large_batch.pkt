@@ -1,0 +1,57 @@
+--tolerance_usecs=100000
+
+0.0 socket(..., SOCK_STREAM, IPPROTO_SCTP) = 3
++0.0 fcntl(3, F_GETFL) = 0x2 (flags O_RDWR)
++0.0 fcntl(3, F_SETFL, O_RDWR|O_NONBLOCK) = 0
++0.0 bind(3, ..., ...) = 0
+
+// Establish SCTP association.
++0.1 connect(3, ..., ...) = -1 EINPROGRESS (Operation now in progress)
++0.0 > sctp: INIT[flgs=0, tag=1, a_rwnd=..., os=..., is=..., tsn=1, ...]
++0.1 < sctp: INIT_ACK[flgs=0, tag=2, a_rwnd=10000, os=16, is=16, tsn=1, STATE_COOKIE[len=4, val=...]]
++0.0 > sctp: COOKIE_ECHO[flgs=0, len=4, val=...]
++0.1 < sctp: COOKIE_ACK[flgs=0]
++0.0 getsockopt(3, SOL_SOCKET, SO_ERROR, [0], [4]) = 0
+
+// Ten queued messages.
++0.1 < sctp: DATA[flgs=BE, len=66, tsn=1, sid=1, ssn=0, ppid=1]
++0.0 > sctp: SACK[flgs=0, cum_tsn=1, a_rwnd=..., gaps=[], dups=[]]
+
++0.0 < sctp: DATA[flgs=BE, len=67, tsn=2, sid=1, ssn=1, ppid=2]
++0.0 < sctp: DATA[flgs=BE, len=68, tsn=3, sid=1, ssn=2, ppid=3]
++0.0 > sctp: SACK[flgs=0, cum_tsn=3, a_rwnd=..., gaps=[], dups=[]]
+
++0.0 < sctp: DATA[flgs=BE, len=69, tsn=4, sid=1, ssn=3, ppid=4]
++0.0 < sctp: DATA[flgs=BE, len=70, tsn=5, sid=1, ssn=4, ppid=5]
++0.0 > sctp: SACK[flgs=0, cum_tsn=5, a_rwnd=..., gaps=[], dups=[]]
+
++0.0 < sctp: DATA[flgs=BE, len=71, tsn=6, sid=1, ssn=5, ppid=6]
++0.0 < sctp: DATA[flgs=BE, len=72, tsn=7, sid=1, ssn=6, ppid=7]
++0.0 > sctp: SACK[flgs=0, cum_tsn=7, a_rwnd=..., gaps=[], dups=[]]
+
++0.0 < sctp: DATA[flgs=BE, len=73, tsn=8, sid=1, ssn=7, ppid=8]
++0.0 < sctp: DATA[flgs=BE, len=74, tsn=9, sid=1, ssn=8, ppid=9]
++0.0 > sctp: SACK[flgs=0, cum_tsn=9, a_rwnd=..., gaps=[], dups=[]]
+
++0.0 < sctp: DATA[flgs=BE, len=75, tsn=10, sid=1, ssn=9, ppid=10]
++0.2 > sctp: SACK[flgs=0, cum_tsn=10, a_rwnd=..., gaps=[], dups=[]]
+
+// All ten messages received with one call
++0.1 recvmmsg(3, [
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=50}], msg_control(0)=[], msg_flags=MSG_EOR, msg_len=50 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=51}], msg_control(0)=[], msg_flags=MSG_EOR, msg_len=51 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=52}], msg_control(0)=[], msg_flags=MSG_EOR, msg_len=52 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=53}], msg_control(0)=[], msg_flags=MSG_EOR, msg_len=53 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=54}], msg_control(0)=[], msg_flags=MSG_EOR, msg_len=54 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=55}], msg_control(0)=[], msg_flags=MSG_EOR, msg_len=55 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=56}], msg_control(0)=[], msg_flags=MSG_EOR, msg_len=56 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=57}], msg_control(0)=[], msg_flags=MSG_EOR, msg_len=57 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=58}], msg_control(0)=[], msg_flags=MSG_EOR, msg_len=58 },
+	{ msg_name(...)=..., msg_iov(1)=[{iov_base=..., iov_len=59}], msg_control(0)=[], msg_flags=MSG_EOR, msg_len=59 }
+], 10, 0, ...) = 10
+
++0.0 close(3) = 0
+
++0.0 > sctp: SHUTDOWN[flgs=0, cum_tsn=10]
++0.1 < sctp: SHUTDOWN_ACK[flgs=0]
++0.0 > sctp: SHUTDOWN_COMPLETE[flgs=0]
